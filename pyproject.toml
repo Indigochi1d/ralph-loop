@@ -1,0 +1,22 @@
+[project]
+name = "ralph-robot"
+version = "0.1.0"
+description = "Ralph loop harness for Dream-1 robot arm demo (Ralphthon track 1)"
+requires-python = ">=3.11"
+dependencies = ["numpy", "opencv-python-headless"]
+
+[project.optional-dependencies]
+dream = ["dreamlabs", "dreamlabs-client"]
+voice = ["sounddevice"]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

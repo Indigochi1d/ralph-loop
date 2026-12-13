@@ -1,0 +1,27 @@
+# The fixed command set: the loop's test suite. LOCKED during the loop.
+# Fixed on site once the objects are known (10:30-11:30). These are placeholders for the fake rehearsal.
+# fake_goal is read by the fake backend only.
+
+[[command]]
+id = "c01"
+text_ko = "빨간 블록 집어줘"
+setup = "red block in front of the right arm, nothing else on the table"
+fake_goal = { object = "red block", relation = "held" }
+
+[[command]]
+id = "c02"
+text_ko = "빨간 블록을 그릇에 넣어줘"
+setup = "red block left of center, bowl right of center"
+fake_goal = { object = "red block", relation = "in", target = "bowl" }
+
+[[command]]
+id = "c03"
+text_ko = "컵을 접시 위에 올려줘"
+setup = "cup in front of the left arm, plate in the middle"
+fake_goal = { object = "cup", relation = "on", target = "plate" }
+
+[[command]]
+id = "c04"
+text_ko = "책상 좀 치워줘. 블록은 그릇에 넣고 컵은 접시에 올려"
+setup = "red block, bowl, cup, plate spread on the table"
+fake_goal = { object = "red block", relation = "in", target = "bowl", object2 = "cup", relation2 = "on", target2 = "plate" }

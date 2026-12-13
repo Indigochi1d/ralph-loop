@@ -1,0 +1,55 @@
+# Site config. LOCKED during the loop. Fill the REPLACE_ values on site (10:30-11:30), before sealing.
+
+[dream]
+checkpoint = "dreamlabs/dream-1-beta"   # the one base model that answers hand poses
+ik_arm = "seeed_faas"                   # dream's built-in reBot B601-DM kinematics (dream.client_ik.ARMS)
+action_hz = 20                          # rows played per second (docs: our loop plays 20)
+frame_size = [320, 176]                 # what the model sees (docs)
+
+[robot]
+# Driver class, from the Dream example (platform /downloads/examples/seeed_rebot/seeed_rebot.py), copied to drivers/.
+driver = "drivers/seeed_rebot.py:Arm"
+arms = ["right", "left"]                # which arms exist; a missing arm is parked and sent as such
+max_joint_speed = 1.0                   # rad/s per joint after the ramp-in
+ramp_speed = 0.5                        # rad/s during ramp-in (docs: never faster than 0.5 rad/s)
+ramp_s = 2.0                            # docs: ramp in over at least 2 s
+gripper_step_max = 0.05                 # per row (docs)
+stale_frame_s = 0.2                     # hold when the newest frame is older (docs)
+
+[robot.right]
+port = "REPLACE_/dev/serial/by-path/..."
+home = []                               # 6 joint angles, rad, read from the dry run
+joint_min = []                          # 6 values, rad. REQUIRED: the run refuses without limits
+joint_max = []
+
+[robot.left]
+port = "REPLACE_/dev/serial/by-path/..."
+home = []
+joint_min = []
+joint_max = []
+
+[cameras]
+# device: an index or /dev/v4l/by-path/... ; all 16:9 (docs)
+overhead = { device = 0, width = 1280, height = 720, fps = 30 }
+wrist_l = { device = 2, width = 1280, height = 720, fps = 15 }
+wrist_r = { device = 4, width = 1280, height = 720, fps = 15 }
+
+[judge]
+card_timeout_s = 20.0       # how long to wait for a card after a command ends; then the auto verdict counts
+card_stable_s = 1.0         # a card must be seen this long
+card_min_frac = 0.04        # share of the overhead frame a card must fill
+# HSV ranges (OpenCV: H 0-179). Calibrate on site: `python -m ralph_robot calibrate-cards`.
+green = { h = [40, 85], s_min = 120, v_min = 70 }
+red = { h = [170, 8], s_min = 140, v_min = 70 }      # wraps around 0
+yellow = { h = [20, 35], s_min = 140, v_min = 110 }
+ready_stable_s = 2.0        # scene must stay still this long before a command starts
+ready_still_max = 4.0       # mean abs diff (0-255) between consecutive small frames that counts as still
+ready_ref_max = 14.0        # mean abs diff to the command's reference picture that counts as "set up"
+ready_timeout_s = 300.0     # then the command is skipped as not set up
+
+[budget]
+max_dream_calls = 4000      # get_action calls for the whole day; check the price on the first call and adjust
+max_llm_calls = 3000
+
+[schedule]
+freeze_at = "15:00"         # ralph.sh stops starting rounds; packer runs
